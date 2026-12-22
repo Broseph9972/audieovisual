@@ -3,13 +3,29 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Audio Visualizer</title>
+    <style>
+        canvas {
+            display: block;
+            width: min(100%, 600px, 75vh);
+            height: auto;
+        }
+    </style>
 </head>
 
 <body>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+
+    <label for="shape">Shape</label>
+    <select id="shape">
+        <option value="circle">Circle</option>
+        <option value="line">Line</option>
+        <option value="square">Square</option>
+    </select>
+
+    <canvas id="canvas" width="600" height="600"></canvas>
 
     <script>
         const file = document.getElementById("file"); // file uploader
@@ -26,6 +42,7 @@
         let audioCtx; // lets us interact with the browser's audio
         let analyzer; // the audio analyzer!
         let data; // frequency data
+        let frame;
 
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
@@ -37,37 +54,56 @@
                 source.connect(analyzer); // connect analyzer to the audio 
                 analyzer.connect(audioCtx.destination); // send to your speakers
 
-                analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
+                analyzer.fftSize = 1024; // scary fast fourier transform, the math that lets this happen
+                analyzer.smoothingTimeConstant = 0.5;
 
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
-
-                console.log(data);
             }
 
             audioCtx.resume();
+            cancelAnimationFrame(frame);
+            draw();
         };
 
-        function draw() { // define a function called 'draw'
-            analyzer && analyzer.getByteFrequencyData(data);
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const outerRadius = Math.min(centerX, centerY) - 8;
+        const innerRadius = outerRadius * 0.4;
+        const barCount = 128;
+        const angleStep = 2 * Math.PI / barCount;
+        ctx.lineWidth = innerRadius * angleStep * 0.7;
+        ctx.lineCap = "round";
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
-            if (analyzer) {
-                const barWidth = canvas.width / data.length; // define a bar width
-
-                for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-                    const height = data[i];
-
-                    ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
-                    ctx.fillRect(
-                        i * barWidth,
-                        canvas.height - height,
-                        barWidth - 1,
-                        height
-                    ); // create one bar
-                }
+        function draw() {
+            if (audio.paused) {
+                data?.fill(0);
+            } else if (analyzer) {
+                analyzer.getByteFrequencyData(data);
+                frame = requestAnimationFrame(draw);
             }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            requestAnimationFrame(draw);
+            let bin = 0;
+            for (let i = 0; i < barCount; i++) {
+                // Use narrower bands for bass so low frequencies get more space on the ring.
+                let peak = 0;
+                if (data) {
+                    const fraction = (i + 1) / barCount;
+                    const end = i + 1 + Math.floor((data.length - barCount) * fraction ** 2);
+                    while (bin < end) peak = Math.max(peak, data[bin++]);
+                }
+
+                // Start at twelve o'clock and draw clockwise, extending each bar outwards.
+                const angle = i * angleStep - Math.PI / 2;
+                const x = Math.cos(angle);
+                const y = Math.sin(angle);
+                const radius = innerRadius + 3 + (outerRadius - innerRadius - 3) * peak / 255;
+                ctx.strokeStyle = `hsl(${i / barCount * 360 + 5}, 80%, 60%)`;
+                ctx.beginPath();
+                ctx.moveTo(centerX + x * innerRadius, centerY + y * innerRadius);
+                ctx.lineTo(centerX + x * radius, centerY + y * radius);
+                ctx.stroke();
+            }
         }
 
         draw();

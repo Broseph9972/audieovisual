@@ -23,6 +23,9 @@
             text-align: center;
             font-size: 32px;
             margin: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         canvas {
@@ -154,7 +157,7 @@
 </head>
 
 <body>
-    <h1 id="songtitle">Mind.ogg</h1>
+    <h1 id="songTitle">Mind</h1>
     <canvas id="canvas"></canvas>
 
     <div class="amplitude">
@@ -178,6 +181,7 @@
 
     <script>
         const file = document.getElementById("file"); // file uploader
+        const songTitle = document.getElementById("songTitle");
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
@@ -200,6 +204,8 @@
             if (!file.files.length) return; // only run if a file was selected
 
             audio.src = URL.createObjectURL(file.files[0]); // turn your audio into usable data for your script
+            songTitle.textContent = file.files[0].name.replace(/\.[^.]+$/, "");
+            songTitle.title = songTitle.textContent;
         };
 
         let audioCtx; // lets us interact with the browser's audio

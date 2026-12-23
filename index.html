@@ -82,7 +82,12 @@
                 frame = requestAnimationFrame(draw);
             }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (shape.value === "circle") {
+                drawCircle();
+            }
+        }
 
+        function drawCircle() {
             let bin = 0;
             for (let i = 0; i < barCount; i++) {
                 // Use narrower bands for bass so low frequencies get more space on the ring.

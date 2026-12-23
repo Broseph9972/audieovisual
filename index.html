@@ -18,7 +18,7 @@
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
 
-    <label for="shape">Shape</label>
+    <label for="shape">shape</label>
     <select id="shape">
         <option value="circle">Circle</option>
         <option value="line">Line</option>
@@ -124,6 +124,7 @@
             const barsPerSide = barCount / 4;
             const spacing = 2 * outerRadius / barsPerSide;
             ctx.save();
+            ctx.lineWidth = 14;
             ctx.translate(centerX, centerY);
             ctx.beginPath();
 

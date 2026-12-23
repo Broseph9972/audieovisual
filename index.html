@@ -84,6 +84,8 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             if (shape.value === "circle") {
                 drawCircle();
+            } else if (shape.value === "line") {
+                drawLine();
             }
         }
 
@@ -110,6 +112,29 @@
                 ctx.stroke();
             }
         }
+
+        function drawLine() {
+            ctx.beginPath();
+
+            for (let i = 0; i < 128; i++) {
+                const x = i * (canvas.width / 127);
+                const amplitude = data ? data[i] : 0;
+                const y = 300 - amplitude;
+
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+
+            ctx.stroke();
+        }
+
+        // While paused, there's no animation loop to redraw the new shape.
+        shape.onchange = () => {
+            if (audio.paused) draw();
+        };
 
         draw();
     </script>

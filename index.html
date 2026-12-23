@@ -14,8 +14,15 @@
             height: 100dvh;
             display: grid;
             grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
-            grid-template-rows: minmax(0, 1fr) auto;
+            grid-template-rows: auto minmax(0, 1fr) auto;
             font: 14px system-ui, sans-serif;
+        }
+
+        #songTitle {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 32px;
+            margin: 12px;
         }
 
         canvas {
@@ -71,7 +78,8 @@
             border-radius: var(--corner);
         }
 
-        #file, .shape {
+        #file,
+        .shape {
             width: 210px;
             min-width: 0;
         }
@@ -83,7 +91,8 @@
             gap: 10px;
         }
 
-        input::file-selector-button, select {
+        input::file-selector-button,
+        select {
             font: 500 14px system-ui, sans-serif;
             padding: 10px 16px;
             border: 1px solid #ddd;
@@ -117,7 +126,8 @@
             }
         }
 
-        @media (max-width: 440px), (max-height: 480px) and (max-width: 680px) {
+        @media (max-width: 440px),
+        (max-height: 480px) and (max-width: 680px) {
             #file {
                 width: 120px;
             }
@@ -144,6 +154,7 @@
 </head>
 
 <body>
+    <h1 id="songtitle">Mind.ogg</h1>
     <canvas id="canvas"></canvas>
 
     <div class="amplitude">
